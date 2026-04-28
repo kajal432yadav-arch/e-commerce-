@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Pro | Healthcare Analytics Suite</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-light: #e0f2fe;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 24px;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links { display: flex; flex-direction: column; gap: 8px; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-item:hover { background: var(--primary-light); color: var(--primary); transform: translateX(5px); }
+        .nav-item.active { background: var(--primary); color: white; box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.3); }
+
+        /* Main Wrapper */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px;
+            width: calc(100% - var(--sidebar-width));
+            max-width: 1600px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .search-bar {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 12px 20px 12px 50px;
+            border-radius: 16px;
+            width: 400px;
+            position: relative;
+        }
+
+        .search-bar i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-bar input { border: none; outline: none; width: 100%; font-family: inherit; font-size: 15px; }
+
+        .actions { display: flex; align-items: center; gap: 20px; }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 8px 16px 8px 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-card { display: flex; flex-direction: column; gap: 12px; }
+        .kpi-title { color: var(--text-muted); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+        .trend { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+
+        .chart-card { grid-column: span 2; }
+
+        /* Pages */
+        .page { display: none; animation: fadeIn 0.4s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Table */
+        .table-container { width: 100%; overflow-x: auto; margin-top: 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 16px; color: var(--text-muted); font-weight: 700; font-size: 13px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 16px; border-bottom: 1px solid var(--border); font-size: 15px; }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Mobile */
+        .menu-btn { display: none; }
+
+        @media (max-width: 1200px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .sidebar { left: -100%; }
+            .sidebar.open { left: 0; }
+            .main-wrapper { margin-left: 0; width: 100%; }
+            .menu-btn { display: block; }
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .chart-card { grid-column: span 1; }
+            .search-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <i data-lucide="activity" size="32"></i>
+            <span>Wellness Pro</span>
+        </div>
+        <nav class="nav-links">
+            <div class="nav-item active" data-page="dashboard">
+                <i data-lucide="layout-grid"></i><span>Clinical Hub</span>
+            </div>
+            <div class="nav-item" data-page="patients">
+                <i data-lucide="users"></i><span>Patient Directory</span>
+            </div>
+            <div class="nav-item" data-page="capacity">
+                <i data-lucide="hospital"></i><span>Resource Logic</span>
+            </div>
+        </nav>
+        <div class="nav-links" style="margin-top: auto;">
+            <div class="nav-item"><i data-lucide="settings"></i><span>Settings</span></div>
+            <div class="nav-item" style="color: var(--danger);"><i data-lucide="log-out"></i><span>Sign Out</span></div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-wrapper">
+        <div class="header">
+            <button class="menu-btn" id="menuBtn" style="background: none; border: none; cursor: pointer;">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="search-bar">
+                <i data-lucide="search"></i>
+                <input type="text" placeholder="Search patients, conditions, or files...">
+            </div>
+            <div class="actions">
+                <div class="profile">
+                    <div class="avatar">MK</div>
+                    <div>
+                        <p style="font-size: 14px; font-weight: 700;">Mukesh K.</p>
+                        <p style="font-size: 11px; color: var(--text-muted);">Admin Staff</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <section id="dashboard" class="page active">
+            <div class="grid">
+                <div class="card kpi-card">
+                    <span class="kpi-title">Total Patients</span>
+                    <span class="kpi-value">2,148</span>
+                    <div class="trend" style="color: var(--success);"><i data-lucide="trending-up"></i> +4.2%</div>
+                </div>
+                <div class="card kpi-card">
+                    <span class="kpi-title">ICU Occupancy</span>
+                    <span class="kpi-value">84%</span>
+                    <div class="trend" style="color: var(--warning);"><i data-lucide="alert-circle"></i> High Load</div>
+                </div>
+                <div class="card kpi-card">
+                    <span class="kpi-title">Avg Stay</span>
+                    <span class="kpi-value">5.2 Days</span>
+                    <div class="trend" style="color: var(--success);"><i data-lucide="trending-down"></i> -0.4 Days</div>
+                </div>
+                <div class="card kpi-card">
+                    <span class="kpi-title">Mortality Rate</span>
+                    <span class="kpi-value">0.8%</span>
+                    <div class="trend" style="color: var(--success);"><i data-lucide="minus"></i> Stable</div>
+                </div>
+
+                <div class="card chart-card">
+                    <h3 style="margin-bottom: 20px;">Admission Trends (Weekly)</h3>
+                    <div id="admissionChart"></div>
+                </div>
+                <div class="card chart-card">
+                    <h3 style="margin-bottom: 20px;">Conditions Breakdown</h3>
+                    <div id="conditionChart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patients Page -->
+        <section id="patients" class="page">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h3>Patient Admissions</h3>
+                    <button style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer;">
+                        + New Admission
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Condition</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item[data-page]');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const pageId = item.dataset.page;
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                navItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                if (window.innerWidth <= 1200) sidebar.classList.remove('open');
+            });
+        });
+
+        // Charts
+        const chartColors = ['#0ea5e9', '#6366f1', '#10b981', '#f59e0b', '#ef4444'];
+        
+        new ApexCharts(document.querySelector("#admissionChart"), {
+            series: [{ name: 'Admissions', data: [44, 55, 41, 67, 22, 43, 21] }],
+            chart: { type: 'area', height: 320, toolbar: { show: false }, fontFamily: 'Outfit' },
+            colors: [chartColors[0]],
+            stroke: { curve: 'smooth', width: 4 },
+            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0 } },
+            xaxis: { categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }
+        }).render();
+
+        new ApexCharts(document.querySelector("#conditionChart"), {
+            series: [44, 33, 54, 45, 12, 10],
+            chart: { type: 'donut', height: 320, fontFamily: 'Outfit' },
+            labels: ['Diabetes', 'Hypertension', 'Asthma', 'Obesity', 'Arthritis', 'Cancer'],
+            colors: chartColors,
+            legend: { position: 'bottom' },
+            plotOptions: { pie: { donut: { size: '75%' } } }
+        }).render();
+
+        // Table Data
+        const patients = [
+            { id: '#PAT102', name: 'Shiva Kumar', cond: 'Diabetes', dr: 'Dr. Sharma', date: '2024-04-25', status: 'Admitted', color: '#0ea5e9' },
+            { id: '#PAT105', name: 'Anjali Gupta', cond: 'Asthma', dr: 'Dr. Verma', date: '2024-04-24', status: 'Stable', color: '#10b981' },
+            { id: '#PAT108', name: 'Harivansh Singh', cond: 'Hypertension', dr: 'Dr. Reddy', date: '2024-04-24', status: 'Critical', color: '#ef4444' },
+            { id: '#PAT112', name: 'Priyanka Sharma', cond: 'Obesity', dr: 'Dr. Gupta', date: '2024-04-23', status: 'Recovered', color: '#10b981' },
+            { id: '#PAT115', name: 'Amit Verma', cond: 'Diabetes', dr: 'Dr. Sharma', date: '2024-04-22', status: 'Admitted', color: '#0ea5e9' }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+        patients.forEach(p => {
+            const row = `<tr>
+                <td style="font-weight: 700; color: var(--primary);">${p.id}</td>
+                <td style="font-weight: 600;">${p.name}</td>
+                <td>${p.cond}</td>
+                <td>${p.dr}</td>
+                <td>${p.date}</td>
+                <td><span class="status" style="background: ${p.color}15; color: ${p.color};">${p.status}</span></td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    </script>
+</body>
+</html>
